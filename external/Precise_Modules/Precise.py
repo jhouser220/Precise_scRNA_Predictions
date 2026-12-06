@@ -69,9 +69,15 @@ class Precise:
         self.boruta_analyzer = BorutaAnalyzer(self.adata, model, model_name, self.celltype, output_dir=self.output_dir, verbose=self.args.verbose)
         self.rl_analyzer = ReinforcementLearningAnalyzer(self.adata, model, model_name, output_dir=self.output_dir, verbose=self.args.verbose)
     
-    def cv_prediction(self, k_folds=None, seed = 42, verbose = None):
+    def cv_prediction(self, k_folds=None, seed = 42, verbose = None, group_column=None,
+                      save_adata_with_predictions=False):
         """
         Perform K-Fold cross-validation or LOO prediction.
+
+        group_column: optional obs column (e.g. patient ID). When set, all samples from
+        the same group are held out together so no patient is in both train and test.
+        save_adata_with_predictions: also write the AnnData with each held-out cell's
+        prediction to <output_dir>/adata_with_prediction.h5ad.
         """
         self.prediction_analyzer = PredictionAnalyzer(
             self.adata,
@@ -86,7 +92,8 @@ class Precise:
         return self.prediction_analyzer.cv_prediction(k_folds=k_folds, seed=seed,
                                                weighted_prediction=self.args.weighted_prediction,
                                                sample_column=self.sample_column, response_column=self.target_column,
-                                               verbose=self.args.verbose)
+                                               verbose=self.args.verbose, group_column=group_column,
+                                               save_adata_with_predictions=save_adata_with_predictions)
     
     def run_boruta(self, verbose = False):
         """
@@ -104,7 +111,7 @@ class Precise:
         # self.boruta_analyzer = BorutaAnalyzer(self.adata, output_dir=self.output_dir, verbose=verbose)
         return self.boruta_analyzer.run_boruta()
 
-    def run_reinforcement_learning(self, model_name = None, chosen_features=None, n_iters=200, learning_rate=0.1, verbose = False):
+    def run_reinforcement_learning(self, model_name = None, chosen_features=None, n_iters=200, learning_rate=0.01, verbose = False):
         """
         Run reinforcement learning analysis.
         

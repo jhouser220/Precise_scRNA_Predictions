@@ -14,19 +14,35 @@ from lightgbm import LGBMClassifier, LGBMRegressor
 # from scipy.sparse import csr_matrix  # Ensure correct type checking
 # from cupyx.scipy.sparse import csr_matrix as csr_gpu
 
+import numpy as np
 import torch
 import xgboost as xgb
 from sklearn.base import BaseEstimator
 
+# XGBoost settings reported in Pinhasi & Yizhak (2025): binary:logistic objective,
+# learning rate 0.2, max_depth 7, alpha (L1) 1, scale_pos_weight = negatives/positives,
+# other parameters at their defaults. The original get_model used plain XGBoost defaults.
+PAPER_XGB_PARAMS = {"learning_rate": 0.2, "max_depth": 7, "reg_alpha": 1}
+
 class SklearnModelWrapper(BaseEstimator):
-    def __init__(self, model, is_regressor=False, use_gpu = False):
+    def __init__(self, model, is_regressor=False, use_gpu = False, balance_classes=False):
         self.model = model
         self.feature_importances_ = None
         self.is_regressor = is_regressor
         self.use_gpu = use_gpu
+        # If True (XGBoost classifiers), set scale_pos_weight = n_negative / n_positive
+        # cells for each fit, as in the paper's XGBoost configuration.
+        self.balance_classes = balance_classes
 
     def fit(self, X, y):
         """Convert data to GPU tensors before fitting."""
+        if self.balance_classes and isinstance(self.model, xgb.XGBClassifier):
+            y_arr = np.asarray(y)
+            n_pos, n_neg = int((y_arr == 1).sum()), int((y_arr == 0).sum())
+            if n_pos == 0 or n_neg == 0:
+                raise ValueError("Training data contains only one class; cannot fit a classifier.")
+            self.model.set_params(scale_pos_weight=n_neg / n_pos)
+
         if isinstance(self.model, (xgb.XGBRegressor, xgb.XGBClassifier)) and self.use_gpu:
             # ✅ Convert X and y to PyTorch tensors and keep on GPU
             X_tensor = torch.as_tensor(X.toarray(), dtype=torch.float32, device="cuda") if hasattr(X, "toarray") else torch.as_tensor(X, dtype=torch.float32, device="cuda")
@@ -207,6 +223,14 @@ def get_model(model_name, args, is_regressor=False):
 
     max_depth = getattr(args, 'max_depth', None)
 
+    # XGBoost: paper settings unless overridden through args (max_depth, learning_rate).
+    xgb_params = dict(PAPER_XGB_PARAMS)
+    if max_depth is not None:
+        xgb_params["max_depth"] = max_depth
+    if getattr(args, "learning_rate", None):
+        xgb_params["learning_rate"] = args.learning_rate
+    xgb_params.update(random_state=42, tree_method="hist", device=device)
+
     model_mapping = {
         "LogisticRegression": SklearnModelWrapper(LogisticRegression(max_iter=1000), is_regressor=is_regressor),
         "RandomForest": SklearnModelWrapper(RandomForestRegressor(max_depth=max_depth, random_state=42), is_regressor=is_regressor) if is_regressor else 
@@ -216,12 +240,13 @@ def get_model(model_name, args, is_regressor=False):
         # ) if is_regressor else SklearnModelWrapper(
         #     XGBClassifier(max_depth=max_depth, random_state=42, tree_method=tree_method, device=device), use_gpu=use_gpu
         # ),
+        # "gpu_hist" was removed in XGBoost 3; the device parameter selects CPU/GPU.
         "XGBoost": SklearnModelWrapper(
-            XGBRegressor(max_depth=max_depth, random_state=42, tree_method="gpu_hist" if use_gpu else "hist"), 
+            XGBRegressor(**xgb_params),
             use_gpu=use_gpu, is_regressor=is_regressor
         ) if is_regressor else SklearnModelWrapper(
-            XGBClassifier(max_depth=max_depth, random_state=42, tree_method="gpu_hist" if use_gpu else "hist"), 
-            use_gpu=use_gpu, is_regressor=is_regressor
+            XGBClassifier(objective="binary:logistic", **xgb_params),
+            use_gpu=use_gpu, is_regressor=is_regressor, balance_classes=True
         ),
         "LightGBM": SklearnModelWrapper(
             LGBMRegressor(max_depth=max_depth, random_state=42, verbose=-1), is_regressor=is_regressor

@@ -5,7 +5,8 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
-from sklearn.model_selection import StratifiedKFold, LeaveOneOut
+from sklearn.model_selection import StratifiedKFold, LeaveOneOut, LeaveOneGroupOut, StratifiedGroupKFold
+from scipy.stats import mannwhitneyu
 
 # from xgb_estimator import XGBEstimator
 from utils_precise import (
@@ -16,6 +17,76 @@ from utils_precise import (
     AXIS_LABELS_FONT_SIZE,
     AXIS_TICKS_FONT_SIZE,
 )
+
+
+def auc_summary(labels, scores, n_boot=2000, seed=0):
+    """
+    AUC with a stratified bootstrap 95% CI and a one-sided Mann-Whitney p-value
+    (H1: responders score higher). Treats each row (sample) as independent, so the
+    CI and p-value are optimistic when several samples come from the same patient.
+
+    Returns a dict with auc, ci_low, ci_high, p_value, n_pos, n_neg.
+    """
+    labels = np.asarray(labels).astype(int)
+    scores = np.asarray(scores, dtype=float)
+    pos, neg = np.where(labels == 1)[0], np.where(labels == 0)[0]
+    if len(pos) == 0 or len(neg) == 0:
+        raise ValueError("Need at least one sample of each class to compute an AUC.")
+    auc = roc_auc_score(labels, scores)
+    rng = np.random.default_rng(seed)
+    boots = np.empty(n_boot)
+    for i in range(n_boot):
+        idx = np.concatenate([rng.choice(pos, len(pos)), rng.choice(neg, len(neg))])
+        boots[i] = roc_auc_score(labels[idx], scores[idx])
+    ci_low, ci_high = np.percentile(boots, [2.5, 97.5])
+    p_value = mannwhitneyu(scores[pos], scores[neg], alternative="greater").pvalue
+    return {"auc": auc, "ci_low": ci_low, "ci_high": ci_high, "p_value": p_value,
+            "n_pos": len(pos), "n_neg": len(neg)}
+
+
+def auc_by_group(results_df, groups, min_per_class=2):
+    """
+    AUC of PRECISE scores within each level of a sample-level covariate.
+
+    results_df : DataFrame with Sample, Label and Score columns (from cv_prediction).
+    groups : Series mapping sample name -> group (e.g. subtype, therapy).
+    Groups with fewer than `min_per_class` samples of either class get AUC = NaN.
+    """
+    df = results_df.assign(_group=results_df["Sample"].map(groups))
+    rows = []
+    for g, sub in df.groupby("_group"):
+        n_pos, n_neg = int((sub["Label"] == 1).sum()), int((sub["Label"] == 0).sum())
+        auc = roc_auc_score(sub["Label"], sub["Score"]) if min(n_pos, n_neg) >= min_per_class else np.nan
+        rows.append({"group": g, "n_pos": n_pos, "n_neg": n_neg, "auc": auc})
+    return pd.DataFrame(rows).set_index("group")
+
+
+def covariate_auc(labels, covariate):
+    """
+    How well does a categorical sample-level covariate predict the label on its own?
+
+    Each sample is scored by the positive rate of its covariate group, and the AUC of that
+    score is returned along with the number of groups. This is optimistic when the covariate
+    has many small groups (each group's rate is fitted to its own members). A leave-one-out
+    version is not used: excluding a sample from its own group's rate biases the AUC
+    downward, to 0 when the covariate carries no signal.
+    """
+    labels = pd.Series(np.asarray(labels).astype(int))
+    covariate = pd.Series(np.asarray(covariate).astype(str))
+    rate = labels.groupby(covariate).transform("mean")
+    return {"auc_in_sample": roc_auc_score(labels, rate), "n_groups": covariate.nunique()}
+
+
+def composition_auc(fractions, labels):
+    """
+    AUC (with 95% bootstrap CI) of each per-sample cell-type fraction as a predictor of the
+    label. fractions: DataFrame indexed by sample; labels: Series indexed by sample.
+    """
+    rows = {}
+    for col in fractions.columns:
+        s = auc_summary(labels.loc[fractions.index], fractions[col])
+        rows[col] = {"AUC": s["auc"], "CI_low": s["ci_low"], "CI_high": s["ci_high"]}
+    return pd.DataFrame(rows).T.round(2)
 
 
 class PredictionAnalyzer:
@@ -127,11 +198,16 @@ class PredictionAnalyzer:
         response_column='response',
         celltype=None,
         save_adata_with_predictions=False,
-        verbose=None
+        verbose=None,
+        group_column=None,
     ):
         """
-        Perform cross-validation or Leave-One-Out (LOO) prediction with stratification 
+        Perform cross-validation or Leave-One-Out (LOO) prediction with stratification
         at the sample level for binary classification.
+
+        If `group_column` is given (e.g. a patient ID), all samples from the same group
+        are held out together (leave-one-group-out, or StratifiedGroupKFold when
+        `k_folds` is set). Scores are still reported per sample.
 
         Parameters
         ----------
@@ -197,13 +273,36 @@ class PredictionAnalyzer:
             print(f"Starting LOO Prediction with {adata.shape[0]} cells and {adata.shape[1]} features.")
             print(f"Sample column: {self.sample_column}, Target column: {self.target_column}.")
         
-        # Extract sample-level labels
-        sample_labels = adata.obs.groupby(sample_column, observed=False)[response_column].mean()
+        # Extract sample-level labels (observed=True so unused categorical levels don't
+        # become empty "samples" with NaN labels)
+        sample_labels = adata.obs.groupby(sample_column, observed=True)[response_column].mean()
+        mixed = sample_labels[~sample_labels.isin([0, 1])]
+        if len(mixed):
+            raise ValueError(f"Samples with mixed response labels: {list(mixed.index)}")
         sample_names = sample_labels.index
-        sample_responses = sample_labels.values
+        sample_responses = sample_labels.values.astype(int)
+
+        sample_groups = None
+        if group_column is not None:
+            validate_anndata(adata, [group_column])
+            n_groups_per_sample = adata.obs.groupby(sample_column, observed=True)[group_column].nunique()
+            if (n_groups_per_sample > 1).any():
+                raise ValueError(f"Some samples map to more than one '{group_column}': "
+                                 f"{list(n_groups_per_sample[n_groups_per_sample > 1].index)}")
+            sample_groups = (adata.obs.groupby(sample_column, observed=True)[group_column]
+                             .first().loc[sample_names].astype(str).values)
 
         # Choose cross-validation strategy
-        if k_folds is None:
+        if group_column is not None and k_folds is None:
+            cv = LeaveOneGroupOut()
+            if verbose:
+                print(f"Using leave-one-{group_column}-out cross-validation: "
+                      f"{len(set(sample_groups))} groups, {len(sample_names)} samples.")
+        elif group_column is not None:
+            cv = StratifiedGroupKFold(n_splits=k_folds, shuffle=True, random_state=seed)
+            if verbose:
+                print(f"Using {k_folds}-fold stratified group cross-validation by {group_column}.")
+        elif k_folds is None:
             cv = LeaveOneOut()
             n_splits = cv.get_n_splits(sample_names)
             if verbose:
@@ -225,7 +324,7 @@ class PredictionAnalyzer:
         adata.obs['proba_prediction'] = -1
         adata.obs["proba_prediction"] = adata.obs["proba_prediction"].astype("float64")
 
-        for fold_idx, (train_idx, test_idx) in enumerate(cv.split(sample_names, sample_responses)):
+        for fold_idx, (train_idx, test_idx) in enumerate(cv.split(sample_names, sample_responses, groups=sample_groups)):
             train_samples = sample_names[train_idx]
             test_samples = sample_names[test_idx]
 
@@ -271,8 +370,8 @@ class PredictionAnalyzer:
             if weighted_prediction:
                 prediction_column = "proba_prediction"
             
-            mean_score_per_sample = test_set.obs.groupby(sample_column, observed=False)[prediction_column].mean()
-            mean_label_per_sample = test_set.obs.groupby(sample_column, observed=False)[response_column].mean()
+            mean_score_per_sample = test_set.obs.groupby(sample_column, observed=True)[prediction_column].mean()
+            mean_label_per_sample = test_set.obs.groupby(sample_column, observed=True)[response_column].mean()
 
             sample_scores.extend(mean_score_per_sample)
             sample_labels.extend(mean_label_per_sample)
@@ -293,7 +392,13 @@ class PredictionAnalyzer:
 
         # Save results
         results_df = pd.DataFrame(results, columns=["Fold", "Sample", "Label", "Score"])
-        results_file = os.path.join(results_folder, "loo_results.csv" if k_folds is None else "kfold_results.csv")
+        if group_column is not None:
+            group_of = dict(zip(sample_names.astype(str), sample_groups))
+            results_df.insert(2, "Group", results_df["Sample"].astype(str).map(group_of))
+            results_name = f"leave_one_{group_column}_out_results.csv" if k_folds is None else f"group_kfold_{group_column}_results.csv"
+        else:
+            results_name = "loo_results.csv" if k_folds is None else "kfold_results.csv"
+        results_file = os.path.join(results_folder, results_name)
         results_df.to_csv(results_file, index=False)
 
         # Calculate overall AUC

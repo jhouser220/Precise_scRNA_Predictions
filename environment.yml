@@ -2,8 +2,9 @@ name: precise-scrna
 channels:
   - conda-forge
   - bioconda
-  - defaults
 
+# Tested with: python 3.12.12, scanpy 1.12, anndata 0.12.9, xgboost 3.1.3,
+# scikit-learn 1.7.2, numpy 2.3.5, pandas 2.3.3, lightgbm 4.6.0, shap 0.50.0, torch 2.4.1 (CPU).
 dependencies:
   - python=3.12
 
@@ -20,18 +21,27 @@ dependencies:
   - anndata
   - python-igraph   # needed for leiden clustering in scanpy
   - leidenalg
+  - statsmodels     # FDR correction (pathway section of notebook 04)
+
+  # Models used by the PRECISE modules (external/Precise_Modules)
+  - xgboost>=2.0    # the `device` parameter replaced gpu_hist in 2.0
+  - lightgbm
+  - shap
+  - pytorch         # imported by ML_models.py (neural-network models); CPU build is enough
 
   # Notebooks
   - jupyterlab
   - ipykernel
 
-  # pip-only packages
+  # R bridge for the HLA patient-variance section of notebook 04 (scater via rpy2).
+  # Needs a separate R installation with the Bioconductor package scater:
+  #   install.packages("BiocManager"); BiocManager::install("scater")
+  # Set R_HOME if R is not on the PATH (tested with R 4.5.2, scater 1.38.1, rpy2 3.6.9).
+  # The section is skipped if R or scater is missing.
+
   - pip
   - pip:
-      # PRECISE+ (only if you used it instead of / alongside PRECISE).
-      # Requires Python 3.6+, matplotlib and pandas.
-      # - precise_plus
-      #
-      # PRECISE itself lives in external/PRECISE (git submodule).
-      # If that repo provides a setup.py / pyproject.toml, you can install it with:
-      # - -e ./external/PRECISE
+      - Boruta      # BorutaPy, used by boruta_analysis.py
+      - rpy2        # pip wheel; the conda-forge package would install its own R
+      - gseapy      # downloads the MSigDB Hallmark gene sets once (notebook 04)
+      - harmonypy==0.0.10   # patient correction for fibroblast subclustering (notebook 02); 2.x fails to build on Windows

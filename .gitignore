@@ -1,0 +1,16 @@
+# Data are downloaded separately (see data/README.md)
+data/raw/
+data/processed/
+*.h5ad
+*.h5Seurat
+*.rds
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/

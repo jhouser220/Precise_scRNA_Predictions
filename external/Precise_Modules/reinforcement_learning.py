@@ -35,7 +35,7 @@ class ReinforcementLearningAnalyzer:
         chosen_features=["GZMH", "LGALS1", "GBP5", "HLA-DRB5", "CCR7", "IFI6", "GAPDH", "HLA-B", "EPSTI1", "CD38", "STAT1"],
         celltype=None,
         n_iters=200,
-        learning_rate=0.1,
+        learning_rate=0.01,  # paper: 0.01 (original code default was 0.1)
     ):
         """
         Perform reinforcement learning on the AnnData object to compute cell-level labels.

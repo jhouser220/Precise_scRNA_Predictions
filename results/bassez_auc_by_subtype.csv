@@ -1,0 +1,16 @@
+run,subtype,n_pos,n_neg,auc,ci_low,ci_high,n_samples
+"Breast, pre-treatment (clonal expansion)",TNBC,8,10,0.7,0.4125,0.925,18
+"Breast, pre-treatment (clonal expansion)",HER2+,1,2,1.0,,,3
+"Breast, pre-treatment (clonal expansion)",ER+,3,16,0.6458333333333333,0.0625,1.0,19
+"Breast, T cells",TNBC,8,10,0.8375,0.6121875,1.0,18
+"Breast, T cells",HER2+,1,2,1.0,,,3
+"Breast, T cells",ER+,3,16,0.5833333333333333,0.0,1.0,19
+"Breast, malignant cells",TNBC,8,9,0.6250000000000001,0.33333333333333337,0.8888888888888888,17
+"Breast, malignant cells",HER2+,1,2,1.0,,,3
+"Breast, malignant cells",ER+,3,15,0.3111111111111111,0.0,0.6666666666666667,18
+"Breast, fibroblasts",TNBC,8,9,0.9444444444444444,0.8194444444444445,1.0,17
+"Breast, fibroblasts",HER2+,1,2,1.0,,,3
+"Breast, fibroblasts",ER+,3,16,0.6249999999999999,0.0,1.0,19
+"Breast, fibroblasts (no genotype genes)",TNBC,8,9,0.9722222222222222,0.875,1.0,17
+"Breast, fibroblasts (no genotype genes)",HER2+,1,2,1.0,,,3
+"Breast, fibroblasts (no genotype genes)",ER+,3,16,0.6249999999999999,0.0,1.0,19
