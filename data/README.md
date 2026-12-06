@@ -26,8 +26,9 @@ data/raw/
     ├── GSE169246_TNBC_RNA.counts.mtx.gz     # scRNA-seq counts (GEO supplementary files)
     ├── GSE169246_TNBC_RNA.barcode.tsv.gz
     ├── GSE169246_TNBC_RNA.feature.tsv.gz
-    ├── GSE169246_series_matrix.txt.gz       # sample tissue, timepoint, treatment
-    └── Zhang2021_TableS1_clinical.xlsx      # Table S1 (mmc2.xlsx) of Zhang et al. 2021: response
+    ├── GSE169246_series_matrix.txt.gz       # sample tissue, timepoint, treatment (optional)
+    ├── Zhang2021_TableS1_clinical.xlsx      # Table S1 (mmc2.xlsx) of Zhang et al. 2021: response
+    └── Zhang2021_TableS2_cells.xlsx         # Table S2 (mmc3.xlsx): per-cell sample, tissue, cell type
 ├── GSE151511/
 │   ├── GSE151511_RAW.tar                    # one 10x matrix per CAR-T infusion product
 │   └── GSE151511_series_matrix.txt.gz       # histology and 3-month PET/CT response
@@ -130,10 +131,17 @@ the `PRECISE_DATA_DIR` environment variable to a folder with the layout above.
 - **Accession:** GEO [GSE169246](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE169246).
   Only the scRNA-seq files are used (not scATAC).
 - **Description:** CD45+ immune cells from tumour biopsies (breast, lymph node, liver, chest
-  wall, lung, brain) and blood of 22 patients, before treatment, after treatment and at
-  progression; 78 scRNA-seq samples, 489,490 cells; 10x Genomics.
+  wall, lung) and blood of 22 patients, before treatment, after treatment and at progression;
+  489,490 cells; 10x Genomics 5'. The count matrix (1.9 GB) holds all cells, genes x cells.
 - **Response:** not on GEO. `Zhang2021_TableS1_clinical.xlsx` is the paper's Supplementary
   Table 1 (`mmc2.xlsx` on the journal site), with RECIST response (PR/SD/PD) per patient.
+- **Cell metadata:** `Zhang2021_TableS2_cells.xlsx` is Supplementary Table 2 (`mmc3.xlsx`); its
+  "Single cell clustering" sheet lists every cell's sample, patient, tissue, timepoint, treatment,
+  response and the authors' cell type and cluster. Notebook 07 extracts it to
+  `Zhang2021_TableS2_cells.csv` on first use. Download both tables from the journal site by hand.
+- **Samples used (notebook 07):** pre-treatment blood (20 patients: 9 PR / 11 SD or PD; P028
+  has no response) and pre-treatment tumour (14 patients: 6 PR / 8 SD; P010's tumour sample has
+  only 8 cells), at most 3,000 random cells per sample.
 
 ## 6. GSE151511: CAR-T infusion products, large B-cell lymphoma (axi-cel)
 

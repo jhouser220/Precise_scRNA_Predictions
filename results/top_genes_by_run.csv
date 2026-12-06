@@ -2,6 +2,9 @@ gene,run,rank,dataset,n_datasets
 ACTG2,"Breast, malignant cells",16.0,"Breast, BIOKEY (clonal expansion)",1
 AFF3,"Breast, pre-treatment (clonal expansion)",12.0,"Breast, BIOKEY (clonal expansion)",2
 AFF3,"FELINE breast, day-0 cancer cells",16.0,FELINE breast (GSE158724),2
+AHNAK,"TNBC (Zhang), pre-treatment tumour immune cells",1.0,"TNBC, Zhang (GSE169246)",1
+AL157402.2,"TNBC (Zhang), pre-treatment tumour immune cells",7.0,"TNBC, Zhang (GSE169246)",1
+AL157402.2,"TNBC (Zhang), pre-treatment blood",7.0,"TNBC, Zhang (GSE169246)",1
 AL365357.1,"CAR-T products, Haradhvala (no genotype genes)",3.0,"CAR-T, Haradhvala (GSE197268)",1
 AL365357.1,"CAR-T, Haradhvala pre-infusion blood (no genotype genes)",8.0,"CAR-T, Haradhvala (GSE197268)",1
 AL591846.2,"CAR-T products, Haradhvala (no genotype genes)",15.0,"CAR-T, Haradhvala (GSE197268)",1
@@ -9,7 +12,9 @@ ALDH1A1,"Breast, fibroblasts",7.0,"Breast, BIOKEY (clonal expansion)",1
 ALDOA,"AML, normal cells",9.0,Paediatric AML (GSE235923),1
 ANPEP,"CAR-T, Haradhvala pre-infusion blood (no genotype genes)",7.0,"CAR-T, Haradhvala (GSE197268)",1
 ANTXR1,"Breast, fibroblasts",19.0,"Breast, BIOKEY (clonal expansion)",1
-ANXA1,"CAR-T products, Haradhvala (no genotype genes)",10.0,"CAR-T, Haradhvala (GSE197268)",1
+ANXA1,"CAR-T products, Haradhvala (no genotype genes)",10.0,"CAR-T, Haradhvala (GSE197268)",2
+ANXA1,"TNBC (Zhang), pre-treatment tumour immune cells",2.0,"TNBC, Zhang (GSE169246)",2
+ANXA2,"TNBC (Zhang), pre-treatment tumour immune cells",3.0,"TNBC, Zhang (GSE169246)",1
 ANXA5,"Melanoma, all samples, by patient",7.0,Melanoma (GSE120575),1
 AREG,"AML, diagnosis (CCR vs relapse)",7.0,Paediatric AML (GSE235923),1
 AREG,"AML, malignant cells",11.0,Paediatric AML (GSE235923),1
@@ -23,16 +28,20 @@ ATP5ME,"Breast, malignant cells",20.0,"Breast, BIOKEY (clonal expansion)",1
 AUTS2,"FELINE breast, day-0 cancer cells",20.0,FELINE breast (GSE158724),1
 BMPR1B,"FELINE breast, day-0 cancer cells",4.0,FELINE breast (GSE158724),1
 BNIP3,"CAR-T products, Haradhvala (no genotype genes)",11.0,"CAR-T, Haradhvala (GSE197268)",1
+BTG1,"TNBC (Zhang), pre-treatment blood",9.0,"TNBC, Zhang (GSE169246)",1
 C1QTNF4,"AML, diagnosis (CCR vs relapse)",12.0,Paediatric AML (GSE235923),1
 C1QTNF4,"AML, malignant cells",2.0,Paediatric AML (GSE235923),1
 CA1,"AML, normal cells",20.0,Paediatric AML (GSE235923),1
 CALML5,"Breast, T cells",9.0,"Breast, BIOKEY (clonal expansion)",2
 CALML5,"FELINE breast, day-0 cancer cells",5.0,FELINE breast (GSE158724),2
 CCL4L1,"Melanoma, all samples, by patient",15.0,Melanoma (GSE120575),1
-CCR7,"Melanoma, all samples, by patient",14.0,Melanoma (GSE120575),1
+CCL5,"TNBC (Zhang), pre-treatment tumour immune cells",15.0,"TNBC, Zhang (GSE169246)",1
+CCR7,"Melanoma, all samples, by patient",14.0,Melanoma (GSE120575),2
+CCR7,"TNBC (Zhang), pre-treatment tumour immune cells",14.0,"TNBC, Zhang (GSE169246)",2
 CD38,"Melanoma, all samples, by patient",13.0,Melanoma (GSE120575),1
 CD38,"Melanoma, T cells, by patient",2.0,Melanoma (GSE120575),1
-CD44,"FELINE breast, day-0 cancer cells",18.0,FELINE breast (GSE158724),1
+CD44,"FELINE breast, day-0 cancer cells",18.0,FELINE breast (GSE158724),2
+CD44,"TNBC (Zhang), pre-treatment tumour immune cells",11.0,"TNBC, Zhang (GSE169246)",2
 CD52,"AML, malignant cells",1.0,Paediatric AML (GSE235923),1
 CD68,"Melanoma, all samples, by patient",6.0,Melanoma (GSE120575),1
 CD69,"CAR-T, Haradhvala pre-infusion blood (no genotype genes)",20.0,"CAR-T, Haradhvala (GSE197268)",1
@@ -55,20 +64,26 @@ COTL1,"Breast, T cells",7.0,"Breast, BIOKEY (clonal expansion)",1
 CPB1,"FELINE breast, day-0 cancer cells",12.0,FELINE breast (GSE158724),1
 CRISP3,"FELINE breast, day-0 cancer cells",2.0,FELINE breast (GSE158724),1
 CSF2,"CAR-T products, Haradhvala (no genotype genes)",12.0,"CAR-T, Haradhvala (GSE197268)",1
-CST3,"Breast, pre-treatment (clonal expansion)",16.0,"Breast, BIOKEY (clonal expansion)",1
-CST3,"Breast, malignant cells",15.0,"Breast, BIOKEY (clonal expansion)",1
+CST3,"Breast, pre-treatment (clonal expansion)",16.0,"Breast, BIOKEY (clonal expansion)",2
+CST3,"Breast, malignant cells",15.0,"Breast, BIOKEY (clonal expansion)",2
+CST3,"TNBC (Zhang), pre-treatment blood",5.0,"TNBC, Zhang (GSE169246)",2
 CTSW,"CAR-T products, Deng (no genotype genes)",10.0,"CAR-T, Deng (GSE151511)",1
 CX3CR1,"Melanoma, all samples, by patient",17.0,Melanoma (GSE120575),1
-CXCL13,"Breast, pre-treatment (clonal expansion)",7.0,"Breast, BIOKEY (clonal expansion)",1
-CXCL13,"Breast, T cells",2.0,"Breast, BIOKEY (clonal expansion)",1
+CXCL13,"Breast, pre-treatment (clonal expansion)",7.0,"Breast, BIOKEY (clonal expansion)",2
+CXCL13,"Breast, T cells",2.0,"Breast, BIOKEY (clonal expansion)",2
+CXCL13,"TNBC (Zhang), pre-treatment tumour immune cells",10.0,"TNBC, Zhang (GSE169246)",2
 CXCL14,"Breast, pre-treatment (clonal expansion)",13.0,"Breast, BIOKEY (clonal expansion)",1
 CXCL14,"Breast, T cells",17.0,"Breast, BIOKEY (clonal expansion)",1
 CXCL14,"Breast, malignant cells",12.0,"Breast, BIOKEY (clonal expansion)",1
 CXCL9,"Breast, fibroblasts",3.0,"Breast, BIOKEY (clonal expansion)",1
+CXCR4,"TNBC (Zhang), pre-treatment blood",6.0,"TNBC, Zhang (GSE169246)",1
 CYTL1,"AML, diagnosis (CCR vs relapse)",15.0,Paediatric AML (GSE235923),1
 CYTL1,"AML, malignant cells",7.0,Paediatric AML (GSE235923),1
 DCD,"FELINE breast, day-0 cancer cells",1.0,FELINE breast (GSE158724),1
+DDIT4,"TNBC (Zhang), pre-treatment blood",8.0,"TNBC, Zhang (GSE169246)",1
 DNTT,"AML, malignant cells",14.0,Paediatric AML (GSE235923),1
+DUSP1,"TNBC (Zhang), pre-treatment blood",13.0,"TNBC, Zhang (GSE169246)",1
+DUSP2,"TNBC (Zhang), pre-treatment blood",20.0,"TNBC, Zhang (GSE169246)",1
 EEF1A1,"Breast, T cells",18.0,"Breast, BIOKEY (clonal expansion)",2
 EEF1A1,"AML, normal cells",13.0,Paediatric AML (GSE235923),2
 EEF1G,"Breast, T cells",13.0,"Breast, BIOKEY (clonal expansion)",2
@@ -82,10 +97,12 @@ EPSTI1,"Melanoma, T cells, by patient",11.0,Melanoma (GSE120575),1
 ESR1,"Breast, malignant cells",4.0,"Breast, BIOKEY (clonal expansion)",1
 ETV7,"Melanoma, T cells, by patient",20.0,Melanoma (GSE120575),1
 FBP1,"Breast, malignant cells",13.0,"Breast, BIOKEY (clonal expansion)",1
+FCER1G,"TNBC (Zhang), pre-treatment tumour immune cells",17.0,"TNBC, Zhang (GSE169246)",1
 FDCSP,"Breast, pre-treatment (clonal expansion)",1.0,"Breast, BIOKEY (clonal expansion)",1
 FDCSP,"Breast, T cells",3.0,"Breast, BIOKEY (clonal expansion)",1
 FDCSP,"Breast, malignant cells",5.0,"Breast, BIOKEY (clonal expansion)",1
 FDCSP,"Breast, fibroblasts",11.0,"Breast, BIOKEY (clonal expansion)",1
+FKBP5,"TNBC (Zhang), pre-treatment blood",15.0,"TNBC, Zhang (GSE169246)",1
 FOS,"Breast, malignant cells",11.0,"Breast, BIOKEY (clonal expansion)",1
 FTL,"CAR-T, Haradhvala pre-infusion blood (no genotype genes)",1.0,"CAR-T, Haradhvala (GSE197268)",1
 FURIN,"CAR-T products, Haradhvala (no genotype genes)",16.0,"CAR-T, Haradhvala (GSE197268)",1
@@ -105,7 +122,8 @@ GSTP1,"AML, normal cells",8.0,Paediatric AML (GSE235923),1
 GZMB,"Melanoma, all samples, by patient",19.0,Melanoma (GSE120575),1
 GZMH,"Melanoma, all samples, by patient",4.0,Melanoma (GSE120575),1
 GZMH,"Melanoma, T cells, by patient",3.0,Melanoma (GSE120575),1
-HBB,"Breast, fibroblasts",4.0,"Breast, BIOKEY (clonal expansion)",1
+HBB,"Breast, fibroblasts",4.0,"Breast, BIOKEY (clonal expansion)",2
+HBB,"TNBC (Zhang), pre-treatment blood",1.0,"TNBC, Zhang (GSE169246)",2
 HLA-B,"Melanoma, all samples, by patient",16.0,Melanoma (GSE120575),1
 HLA-B,"Melanoma, T cells, by patient",15.0,Melanoma (GSE120575),1
 HLA-DPA1,"Melanoma, T cells, by patient",8.0,Melanoma (GSE120575),2
@@ -125,10 +143,12 @@ IFI6,"Melanoma, T cells, by patient",4.0,Melanoma (GSE120575),2
 IFI6,"Breast, T cells",15.0,"Breast, BIOKEY (clonal expansion)",2
 IFITM1,"CAR-T products, Haradhvala (no genotype genes)",8.0,"CAR-T, Haradhvala (GSE197268)",1
 IFITM2,"Melanoma, T cells, by patient",18.0,Melanoma (GSE120575),1
+IFITM3,"TNBC (Zhang), pre-treatment blood",4.0,"TNBC, Zhang (GSE169246)",1
 IGKC,"Breast, pre-treatment (clonal expansion)",2.0,"Breast, BIOKEY (clonal expansion)",1
 IGKC,"Breast, T cells",1.0,"Breast, BIOKEY (clonal expansion)",1
 IGKC,"Breast, malignant cells",10.0,"Breast, BIOKEY (clonal expansion)",1
 IGKC,"Breast, fibroblasts",1.0,"Breast, BIOKEY (clonal expansion)",1
+IGKV1D-13,"TNBC (Zhang), pre-treatment tumour immune cells",16.0,"TNBC, Zhang (GSE169246)",1
 IGKV4-1,"Breast, pre-treatment (clonal expansion)",3.0,"Breast, BIOKEY (clonal expansion)",1
 IGKV4-1,"Breast, T cells",4.0,"Breast, BIOKEY (clonal expansion)",1
 IGKV4-1,"Breast, malignant cells",1.0,"Breast, BIOKEY (clonal expansion)",1
@@ -142,8 +162,10 @@ IGLV1-51,"Breast, T cells",12.0,"Breast, BIOKEY (clonal expansion)",1
 IGLV1-51,"Breast, malignant cells",14.0,"Breast, BIOKEY (clonal expansion)",1
 IGLV1-51,"Breast, fibroblasts",14.0,"Breast, BIOKEY (clonal expansion)",1
 IGLV2-14,"Breast, pre-treatment (clonal expansion)",20.0,"Breast, BIOKEY (clonal expansion)",1
-IGLV3-1,"Breast, T cells",19.0,"Breast, BIOKEY (clonal expansion)",1
+IGLV3-1,"Breast, T cells",19.0,"Breast, BIOKEY (clonal expansion)",2
+IGLV3-1,"TNBC (Zhang), pre-treatment tumour immune cells",20.0,"TNBC, Zhang (GSE169246)",2
 IL17F,"CAR-T products, Deng (no genotype genes)",14.0,"CAR-T, Deng (GSE151511)",1
+IL1B,"TNBC (Zhang), pre-treatment tumour immune cells",19.0,"TNBC, Zhang (GSE169246)",1
 IL32,"AML, malignant cells",16.0,Paediatric AML (GSE235923),2
 IL32,"CAR-T, Haradhvala pre-infusion blood (no genotype genes)",16.0,"CAR-T, Haradhvala (GSE197268)",2
 IL5,"CAR-T products, Haradhvala (no genotype genes)",19.0,"CAR-T, Haradhvala (GSE197268)",1
@@ -153,12 +175,14 @@ JUNB,"CAR-T, Haradhvala pre-infusion blood (no genotype genes)",10.0,"CAR-T, Har
 KCNE5,"AML, diagnosis (CCR vs relapse)",13.0,Paediatric AML (GSE235923),1
 KCNE5,"AML, normal cells",4.0,Paediatric AML (GSE235923),1
 KCNIP4,"FELINE breast, day-0 cancer cells",17.0,FELINE breast (GSE158724),1
+KLRF1,"TNBC (Zhang), pre-treatment tumour immune cells",8.0,"TNBC, Zhang (GSE169246)",1
 KRT15,"Breast, pre-treatment (clonal expansion)",10.0,"Breast, BIOKEY (clonal expansion)",1
 KRT15,"Breast, malignant cells",8.0,"Breast, BIOKEY (clonal expansion)",1
 KRT8,"Breast, T cells",5.0,"Breast, BIOKEY (clonal expansion)",1
 LAIR2,"CAR-T products, Deng (no genotype genes)",9.0,"CAR-T, Deng (GSE151511)",1
 LAMP5,"AML, diagnosis (CCR vs relapse)",11.0,Paediatric AML (GSE235923),1
 LAMP5,"AML, malignant cells",3.0,Paediatric AML (GSE235923),1
+LCP1,"TNBC (Zhang), pre-treatment tumour immune cells",13.0,"TNBC, Zhang (GSE169246)",1
 LGALS1,"Melanoma, all samples, by patient",8.0,Melanoma (GSE120575),2
 LGALS1,"Melanoma, T cells, by patient",14.0,Melanoma (GSE120575),2
 LGALS1,"AML, diagnosis (CCR vs relapse)",16.0,Paediatric AML (GSE235923),2
@@ -166,16 +190,20 @@ LGALS1,"AML, malignant cells",20.0,Paediatric AML (GSE235923),2
 LGALS1,"AML, normal cells",14.0,Paediatric AML (GSE235923),2
 LILRB4,"Melanoma, all samples, by patient",2.0,Melanoma (GSE120575),1
 LYZ,"CAR-T, Haradhvala pre-infusion blood (no genotype genes)",17.0,"CAR-T, Haradhvala (GSE197268)",1
+MALAT1,"TNBC (Zhang), pre-treatment blood",10.0,"TNBC, Zhang (GSE169246)",1
+MGP,"TNBC (Zhang), pre-treatment tumour immune cells",4.0,"TNBC, Zhang (GSE169246)",1
 MIF,"CAR-T products, Deng (no genotype genes)",20.0,"CAR-T, Deng (GSE151511)",1
 MMP11,"Breast, fibroblasts",13.0,"Breast, BIOKEY (clonal expansion)",1
 MRAS,"Breast, pre-treatment (clonal expansion)",6.0,"Breast, BIOKEY (clonal expansion)",1
 MRAS,"Breast, malignant cells",6.0,"Breast, BIOKEY (clonal expansion)",1
-MT2A,"CAR-T products, Deng (no genotype genes)",15.0,"CAR-T, Deng (GSE151511)",2
-MT2A,"CAR-T products, Haradhvala (no genotype genes)",14.0,"CAR-T, Haradhvala (GSE197268)",2
+MT2A,"CAR-T products, Deng (no genotype genes)",15.0,"CAR-T, Deng (GSE151511)",3
+MT2A,"CAR-T products, Haradhvala (no genotype genes)",14.0,"CAR-T, Haradhvala (GSE197268)",3
+MT2A,"TNBC (Zhang), pre-treatment blood",14.0,"TNBC, Zhang (GSE169246)",3
 MTDH,"AML, diagnosis (CCR vs relapse)",17.0,Paediatric AML (GSE235923),1
-MTRNR2L12,"AML, diagnosis (CCR vs relapse)",18.0,Paediatric AML (GSE235923),1
-MTRNR2L12,"AML, malignant cells",18.0,Paediatric AML (GSE235923),1
-MTRNR2L12,"AML, normal cells",6.0,Paediatric AML (GSE235923),1
+MTRNR2L12,"AML, diagnosis (CCR vs relapse)",18.0,Paediatric AML (GSE235923),2
+MTRNR2L12,"AML, malignant cells",18.0,Paediatric AML (GSE235923),2
+MTRNR2L12,"AML, normal cells",6.0,Paediatric AML (GSE235923),2
+MTRNR2L12,"TNBC (Zhang), pre-treatment tumour immune cells",12.0,"TNBC, Zhang (GSE169246)",2
 MTRNR2L8,"CAR-T products, Haradhvala (no genotype genes)",9.0,"CAR-T, Haradhvala (GSE197268)",1
 MTRNR2L8,"CAR-T, Haradhvala pre-infusion blood (no genotype genes)",5.0,"CAR-T, Haradhvala (GSE197268)",1
 MYOM2,"CAR-T, Haradhvala pre-infusion blood (no genotype genes)",3.0,"CAR-T, Haradhvala (GSE197268)",1
@@ -192,6 +220,7 @@ PLAT,"Breast, pre-treatment (clonal expansion)",17.0,"Breast, BIOKEY (clonal exp
 PLAT,"Breast, malignant cells",9.0,"Breast, BIOKEY (clonal expansion)",1
 PLCG2,"AML, normal cells",17.0,Paediatric AML (GSE235923),1
 PNRC1,"AML, normal cells",19.0,Paediatric AML (GSE235923),1
+PPBP,"TNBC (Zhang), pre-treatment blood",11.0,"TNBC, Zhang (GSE169246)",1
 PPP1R15A,"AML, normal cells",11.0,Paediatric AML (GSE235923),2
 PPP1R15A,"CAR-T products, Haradhvala (no genotype genes)",17.0,"CAR-T, Haradhvala (GSE197268)",2
 PPP1R27,"AML, diagnosis (CCR vs relapse)",4.0,Paediatric AML (GSE235923),1
@@ -205,12 +234,15 @@ PTPRCAP,"CAR-T, Haradhvala pre-infusion blood (no genotype genes)",19.0,"CAR-T, 
 REXO1L10P,"Melanoma, all samples, by patient",18.0,Melanoma (GSE120575),1
 REXO1L10P,"Melanoma, T cells, by patient",10.0,Melanoma (GSE120575),1
 RNF213,"FELINE breast, day-0 cancer cells",9.0,FELINE breast (GSE158724),1
+RORA,"TNBC (Zhang), pre-treatment tumour immune cells",5.0,"TNBC, Zhang (GSE169246)",1
 S100A11,"AML, diagnosis (CCR vs relapse)",8.0,Paediatric AML (GSE235923),1
 S100A11,"AML, malignant cells",17.0,Paediatric AML (GSE235923),1
 S100A12,"AML, malignant cells",19.0,Paediatric AML (GSE235923),1
-S100A6,"AML, diagnosis (CCR vs relapse)",10.0,Paediatric AML (GSE235923),1
-S100A6,"AML, malignant cells",6.0,Paediatric AML (GSE235923),1
+S100A6,"AML, diagnosis (CCR vs relapse)",10.0,Paediatric AML (GSE235923),2
+S100A6,"AML, malignant cells",6.0,Paediatric AML (GSE235923),2
+S100A6,"TNBC (Zhang), pre-treatment tumour immune cells",18.0,"TNBC, Zhang (GSE169246)",2
 S100A8,"AML, normal cells",10.0,Paediatric AML (GSE235923),1
+S1PR5,"TNBC (Zhang), pre-treatment tumour immune cells",9.0,"TNBC, Zhang (GSE169246)",1
 SAMHD1,"AML, malignant cells",12.0,Paediatric AML (GSE235923),1
 SCGB1D2,"Breast, malignant cells",7.0,"Breast, BIOKEY (clonal expansion)",1
 SCGB3A1,"AML, diagnosis (CCR vs relapse)",20.0,Paediatric AML (GSE235923),1
@@ -229,6 +261,7 @@ STAT1,"Melanoma, T cells, by patient",9.0,Melanoma (GSE120575),2
 STAT1,"Breast, fibroblasts",9.0,"Breast, BIOKEY (clonal expansion)",2
 STK32C,"CAR-T products, Haradhvala (no genotype genes)",5.0,"CAR-T, Haradhvala (GSE197268)",1
 STMN1,"CAR-T products, Deng (no genotype genes)",4.0,"CAR-T, Deng (GSE151511)",1
+TAF10,"TNBC (Zhang), pre-treatment blood",18.0,"TNBC, Zhang (GSE169246)",1
 TC2N,"CAR-T products, Haradhvala (no genotype genes)",13.0,"CAR-T, Haradhvala (GSE197268)",1
 TIGIT,"CAR-T products, Deng (no genotype genes)",5.0,"CAR-T, Deng (GSE151511)",1
 TKTL1,"AML, malignant cells",13.0,Paediatric AML (GSE235923),1
@@ -236,16 +269,21 @@ TLE5,"AML, diagnosis (CCR vs relapse)",19.0,Paediatric AML (GSE235923),1
 TLE5,"AML, normal cells",5.0,Paediatric AML (GSE235923),1
 TMEM176A,"Breast, malignant cells",17.0,"Breast, BIOKEY (clonal expansion)",1
 TMEM176B,"CAR-T, Haradhvala pre-infusion blood (no genotype genes)",6.0,"CAR-T, Haradhvala (GSE197268)",1
-TMSB10,"CAR-T, Haradhvala pre-infusion blood (no genotype genes)",11.0,"CAR-T, Haradhvala (GSE197268)",1
-TMSB4X,"CAR-T, Haradhvala pre-infusion blood (no genotype genes)",15.0,"CAR-T, Haradhvala (GSE197268)",1
+TMSB10,"CAR-T, Haradhvala pre-infusion blood (no genotype genes)",11.0,"CAR-T, Haradhvala (GSE197268)",2
+TMSB10,"TNBC (Zhang), pre-treatment blood",12.0,"TNBC, Zhang (GSE169246)",2
+TMSB4X,"CAR-T, Haradhvala pre-infusion blood (no genotype genes)",15.0,"CAR-T, Haradhvala (GSE197268)",2
+TMSB4X,"TNBC (Zhang), pre-treatment blood",19.0,"TNBC, Zhang (GSE169246)",2
 TNC,"FELINE breast, day-0 cancer cells",13.0,FELINE breast (GSE158724),1
 TNFRSF18,"CAR-T products, Haradhvala (no genotype genes)",6.0,"CAR-T, Haradhvala (GSE197268)",1
 TNFRSF4,"CAR-T products, Haradhvala (no genotype genes)",1.0,"CAR-T, Haradhvala (GSE197268)",1
 TOMM6,"AML, normal cells",15.0,Paediatric AML (GSE235923),1
 TRIM44,"FELINE breast, day-0 cancer cells",3.0,FELINE breast (GSE158724),1
 TRPS1,"FELINE breast, day-0 cancer cells",19.0,FELINE breast (GSE158724),1
+TSC22D3,"TNBC (Zhang), pre-treatment blood",3.0,"TNBC, Zhang (GSE169246)",1
 TSHZ2,"CAR-T products, Haradhvala (no genotype genes)",7.0,"CAR-T, Haradhvala (GSE197268)",1
 TUBA1B,"AML, normal cells",18.0,Paediatric AML (GSE235923),1
+TXNIP,"TNBC (Zhang), pre-treatment tumour immune cells",6.0,"TNBC, Zhang (GSE169246)",1
+TXNIP,"TNBC (Zhang), pre-treatment blood",2.0,"TNBC, Zhang (GSE169246)",1
 TYROBP,"Melanoma, all samples, by patient",12.0,Melanoma (GSE120575),2
 TYROBP,"CAR-T, Haradhvala pre-infusion blood (no genotype genes)",13.0,"CAR-T, Haradhvala (GSE197268)",2
 UBALD2,"CAR-T, Haradhvala pre-infusion blood (no genotype genes)",14.0,"CAR-T, Haradhvala (GSE197268)",1
@@ -257,5 +295,7 @@ WARS,"Melanoma, T cells, by patient",12.0,Melanoma (GSE120575),1
 XKR6,"FELINE breast, day-0 cancer cells",11.0,FELINE breast (GSE158724),1
 Z74021.1,"CAR-T products, Haradhvala (no genotype genes)",20.0,"CAR-T, Haradhvala (GSE197268)",1
 ZBED2,"CAR-T products, Haradhvala (no genotype genes)",2.0,"CAR-T, Haradhvala (GSE197268)",1
+ZBTB16,"TNBC (Zhang), pre-treatment blood",17.0,"TNBC, Zhang (GSE169246)",1
+ZFP36L2,"TNBC (Zhang), pre-treatment blood",16.0,"TNBC, Zhang (GSE169246)",1
 ZNF385B,"FELINE breast, day-0 cancer cells",14.0,FELINE breast (GSE158724),1
 ZNF804B,"FELINE breast, day-0 cancer cells",10.0,FELINE breast (GSE158724),1

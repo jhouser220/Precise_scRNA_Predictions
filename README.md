@@ -1,7 +1,7 @@
 # PRECISE on single-cell datasets: predicting treatment response across studies
 
 This repository applies the PRECISE pipeline (Pinhasi & Yizhak, *npj Precision Oncology*, 2025)
-to six published single-cell RNA-seq datasets, compares how well it predicts treatment outcome in
+to seven published single-cell RNA-seq datasets, compares how well it predicts treatment outcome in
 each, and asks what the model is actually using when it works.
 
 PRECISE trains an XGBoost classifier on individual cells, labelling each cell with its sample's
@@ -13,9 +13,11 @@ performance is the AUC of these sample scores under leave-one-out cross-validati
 - **Performance varies widely between datasets** ([ROC curves](#roc-curves)). PRECISE separates
   responders from non-responders well in melanoma (0.82 before treatment), breast cancer (0.87
   using fibroblasts) and paediatric AML (0.88 using leukaemic cells), but not in CAR-T infusion
-  products (0.52-0.67) or FELINE ER+ breast cancer (0.59).
+  products (0.52-0.67) or FELINE ER+ breast cancer (0.59). In triple-negative breast cancer
+  (Zhang), pre-treatment blood gives 0.76, but in tumour immune cells PRECISE (0.44) does clearly
+  worse than the marker Zhang et al. identified, the share of T cells that are CXCL13+ (0.83).
 - **Cohorts are small, so every AUC is uncertain** ([confidence intervals](#how-to-read-the-aucs-and-their-confidence-intervals)).
-  With 19-48 samples per run, 95% intervals are typically 0.3-0.4 wide, and differences between
+  With 14-48 samples per run, 95% intervals are typically 0.3-0.4 wide, and differences between
   runs of 0.1 are mostly within noise.
 - **Good AUCs often have simpler explanations.** In melanoma, part of the paper-protocol AUC comes
   from the same patient appearing in training and test. In AML, outcome follows genetic risk
@@ -29,7 +31,7 @@ performance is the AUC of these sample scores under leave-one-out cross-validati
   ([UMAP](#breast-fibroblast-subclusters)).
 - **Models rarely share genes but share themes** ([top genes](#top-genes-per-run),
   [pathways](#pathways-among-each-runs-important-genes)). No gene is in the top 20 of more than two
-  datasets, but interferon-gamma response genes are used more than expected in four of six datasets.
+  datasets, but interferon-gamma response genes are used more than expected in five of seven datasets.
 
 ## Datasets
 
@@ -44,6 +46,7 @@ download instructions and the expected file layout.
 | GSE151511 (Deng 2020) | Large B-cell lymphoma | CD19 CAR-T (axi-cel) | Complete response vs not at 3 months (PET) | 23 infusion products, 1 per patient |
 | GSE197268 (Haradhvala 2022) | Large B-cell lymphoma | CD19 CAR-T (axi-cel, tisa-cel) | Responder (no relapse by 6 months) vs non-responder | 29 infusion products, 1 per patient; 20 pre-infusion blood samples |
 | GSE158724 (FELINE, Griffiths 2021) | ER+ breast cancer | Letrozole, with or without ribociclib | Responder vs non-responder (tumour size change) | 25 day-0 biopsies (cancer cells only), 1 per patient |
+| GSE169246 (Zhang 2021) | Triple-negative breast cancer | Paclitaxel, with or without atezolizumab (anti-PD-L1) | Partial response vs stable or progressive disease | Pre-treatment CD45+ immune cells: 20 blood and 14 tumour samples, 1 per patient each |
 
 ## Repository structure
 
@@ -61,10 +64,10 @@ download instructions and the expected file layout.
 │   ├── 03_run_precise_GSE235923.ipynb      # paediatric AML
 │   ├── 04_eda_dataset_comparison.ipynb     # all cross-dataset figures in this README
 │   ├── 05_run_precise_CAR-T_LBCL.ipynb     # CAR-T (Deng, Haradhvala)
-│   └── 06_run_precise_FELINE.ipynb         # FELINE
+│   ├── 06_run_precise_FELINE.ipynb         # FELINE
+│   └── 07_run_precise_Zhang_TNBC.ipynb     # TNBC (Zhang), blood and tumour
 ├── data/                     # not tracked by git; see data/README.md (data/reference/ holds gene sets)
 ├── results/                  # per-run predictions, feature importances and summary tables
-│   └── legacy/               # results from the first version of the analysis (see below)
 └── figures/                  # the figures discussed below; running the notebooks writes more
     ├── comp_vs_pred/         # composition of correctly vs incorrectly predicted samples
     └── roc/                  # one ROC panel per dataset
@@ -85,7 +88,7 @@ Without R that section is skipped.
 
 Download the data into `data/raw/` as described in [`data/README.md`](data/README.md), or set the
 `PRECISE_DATA_DIR` environment variable to another folder with the same layout. Then run notebooks
-01-03, 05 and 06 (in any order), and notebook 04 last.
+01-03 and 05-07 (in any order), and notebook 04 last.
 
 | Notebook | Runs and checks |
 |---|---|
@@ -95,11 +98,12 @@ Download the data into `data/raw/` as described in [`data/README.md`](data/READM
 | `04_eda_dataset_comparison.ipynb` | Every figure in this README: AUCs, ROC curves, cells per sample, composition of correct vs incorrect predictions, HLA patient-specificity, breast subtype ROC, top genes and pathways. |
 | `05_run_precise_CAR-T_LBCL.ipynb` | CAR-T products (Deng, Haradhvala) and Haradhvala pre-infusion blood; reruns without genotype genes. |
 | `06_run_precise_FELINE.ipynb` | FELINE day-0 cancer cells. Treatment-arm and sample-quality checks. |
+| `07_run_precise_Zhang_TNBC.ipynb` | TNBC (Zhang) pre-treatment blood and tumour immune cells, up to 3,000 random cells per sample. Composition, CXCL13+ T-cell, treatment-arm and biopsy-site baselines. |
 
 Cells that run the PRECISE cross-validation are tagged `heavy`. With leave-one-out on a laptop
 CPU, notebook 01 takes about 8-9 hours, 02 about 9 hours, 03 about 20 minutes, 05 about 10 hours
-and 06 about 1.5 hours. Setting `K_FOLDS = 10` in a notebook's first code cell cuts this
-several-fold. In notebooks 02, 05 and 06, setting the environment variable
+06 about 1.5 hours and 07 about 2 hours. Setting `K_FOLDS = 10` in a notebook's first code cell cuts this
+several-fold. In notebooks 02, 05, 06 and 07, setting the environment variable
 `PRECISE_REUSE_RESULTS=1` reloads finished results instead of refitting.
 
 ## Changes from the original PRECISE code
@@ -152,9 +156,12 @@ Summary table: `results/dataset_summary.csv`.
 | CAR-T products, Haradhvala (no genotype genes) | patient | 15 / 14 | 0.58 (0.35-0.78) | 0.25 |
 | CAR-T, Haradhvala pre-infusion blood (no genotype genes) | patient | 10 / 10 | 0.46 (0.20-0.73) | 0.62 |
 | FELINE, day-0 cancer cells | patient | 14 / 11 | 0.59 (0.34-0.80) | 0.23 |
+| TNBC (Zhang), pre-treatment blood | patient | 9 / 11 | 0.76 (0.52-0.96) | 0.029 |
+| TNBC (Zhang), pre-treatment tumour immune cells | patient | 6 / 8 | 0.44 (0.12-0.77) | 0.67 |
 
 Positive class: responder (melanoma, FELINE), clonal expansion (breast), continuous complete
-remission (AML), complete response at 3 months (Deng), no relapse by 6 months (Haradhvala).
+remission (AML), complete response at 3 months (Deng), no relapse by 6 months (Haradhvala),
+partial response (Zhang).
 "No genotype genes" runs drop sex-chromosome genes, polymorphic HLA genes and GSTM1/GSTT1, which
 identify a patient rather than a cell state. Breast cell-type labels are the atlas annotations;
 melanoma T-cell and AML malignant labels are transferred (93% and 97% held-out accuracy).
@@ -250,14 +257,30 @@ non-responder.
   genes (0.52, 0.58). In Haradhvala, 14 of 22 men but 1 of 7 women responded, and the score
   largely followed sex. Pre-infusion blood does not predict (0.46).
 - **FELINE.** Day-0 cancer cells do not predict response (0.59).
+- **TNBC (Zhang).** Only immune (CD45+) cells were profiled. Pre-treatment **blood** gives 0.76
+  (0.52-0.96), and no cell-type fraction explains the score (all |Spearman rho| ≤ 0.3). Its
+  most-used gene is HBB (haemoglobin), most likely red-cell RNA carried over into the sample,
+  and the next ones (TXNIP, TSC22D3, DDIT4, BTG1, CXCR4) mark resting or stress-responsive cells.
+  Both could reflect sample handling rather than biology, so this result needs checking before it
+  is trusted. The **tumour** run gives 0.44, worse than
+  simple baselines, so here **PRECISE performs worse than Zhang et al.'s approach**. Their key
+  finding, that pre-treatment CXCL13+ T cells mark response, turned into a one-number score (the
+  share of T cells in CXCL13+ clusters), gives 0.83 (0.56-1.00); the B-cell fraction gives 0.71.
+  That marker was discovered in this same cohort, so its 0.83 is optimistic, whereas PRECISE is
+  scored on held-out patients; even so, the gap is large. Split by arm, the tumour score gives 0.80 with
+  atezolizumab (3 vs 5) but 0.00 with paclitaxel alone (3 vs 3); blood gives 0.68 and 0.95.
+  These groups are far too small to interpret. Two caveats apply to both runs. First, the
+  label is not immunotherapy-specific: patients in the paclitaxel-only arm are included, and more of
+  them responded. Second, the tumour samples are tiny (6 vs 8, one with only 8 cells) and 3 of the
+  4 lymph-node biopsies are responders.
 
 ![Best run per dataset](figures/ROC_best_per_dataset.png)
 
 `figures/ROC_best_per_dataset.png`: the best run of each dataset on one axis. "Best" is the
 highest AUC among runs without same-patient leakage, so melanoma is represented by its
-pre-treatment run. The figure separates the datasets where PRECISE works (melanoma, breast
-fibroblasts, AML; curves bowed to the top left) from those where it does not (CAR-T, FELINE; curves
-near the diagonal).
+pre-treatment run, and Zhang by its blood run. The figure separates the datasets where PRECISE
+works (melanoma, breast fibroblasts, AML; curves bowed to the top left) from those where it does not
+(CAR-T, FELINE; curves near the diagonal). Zhang blood lies in between.
 
 ### Cells per sample
 
@@ -266,8 +289,8 @@ near the diagonal).
 `figures/cells_per_sample_boxplot.png`: cells per sample in each dataset's full run, plus the
 breast fibroblast run (log scale). Melanoma (Smart-seq2) has about 300 cells per sample; breast
 samples range from about 50 to 2,400 (a random third of the atlas), and fibroblasts from under 40
-to about 2,000; AML has about 900-4,700. CAR-T and FELINE samples were capped at 1,500 random cells so
-large samples do not dominate training. A sample's score is the fraction of its cells predicted
+to about 2,000; AML has about 900-4,700. CAR-T and FELINE samples were capped at 1,500 random
+cells, and Zhang samples at 3,000, so large samples do not dominate training. A sample's score is the fraction of its cells predicted
 responder, so samples with few cells have noisier scores; the datasets where PRECISE works include
 both small (melanoma) and large (AML) samples, so cell numbers alone do not explain performance.
 
@@ -353,7 +376,9 @@ Genes far above the controls are the risk: HLA-B (0.75) and HLA-C (0.62) in Deng
 0.11-0.19), HLA-H (0.45) and HLA-DQA2 (0.34) in Haradhvala products (controls 0.10-0.14). In breast,
 HLA-DQA2 (0.26), HLA-DRB5 (0.21) and GSTM1 (0.29, a common whole-gene deletion) are no more
 patient-specific than the controls (0.20-0.32). The CAR-T and breast fibroblast runs were repeated
-without such genes: the CAR-T AUCs fell, the fibroblast AUC did not, matching this picture. In AML every gene, including the controls, is strongly
+without such genes: the CAR-T AUCs fell, the fibroblast AUC did not, matching this picture. In Zhang
+blood, HLA-C (0.35) and HLA-B (0.28) sit above the controls (0.10-0.15), but neither is among that
+run's top genes; Zhang tumour is close to its controls. In AML every gene, including the controls, is strongly
 patient-specific (ACTB 0.38), pointing to large patient or batch differences. Melanoma (Smart-seq2)
 is uniformly low, but its paper-protocol run can still recognise patients across their samples.
 
@@ -362,15 +387,16 @@ is uniformly low, but its paper-protocol run can still recognise patients across
 ![Top genes per run](figures/top_genes_by_run.png)
 
 `figures/top_genes_by_run.png` (`results/top_genes_by_run.csv`): the ten most important genes of
-13 runs (mean XGBoost importance across leave-one-out folds, each fold scaled to sum to 100%). Blue
-genes are in the top 20 of at least two datasets. Overlap is small: no gene is in the top 20 of
-three datasets. The shared genes fall into a few themes: interferon response (IFI6, STAT1),
-cytotoxic and lymphocyte genes (PRF1, PTPRCAP), HLA-DPA1 and housekeeping genes (EEF1G).
+15 runs (mean XGBoost importance across leave-one-out folds, each fold scaled to sum to 100%). Blue
+genes are in the top 20 of at least two datasets. Overlap is small: only MT2A (a metallothionein;
+both CAR-T cohorts and Zhang blood) is in the top 20 of three datasets. The shared genes fall into
+a few themes: interferon response (IFI6, STAT1), cytotoxic and lymphocyte genes (PRF1, PTPRCAP),
+CXCL13 (breast and Zhang tumour), HLA-DPA1 and housekeeping genes (EEF1G).
 
 The panels show what each model leans on: IFN and T-cell genes in melanoma; immunoglobulin genes
 (IGKC, IGKV4-1) in breast, reflecting B and plasma cells; IFN and stromal genes in breast
 fibroblasts; GAS5 and HOXA9 in AML (genetic subtype); metabolic and T-cell state genes in the CAR-T
-runs once genotype genes are removed. Importance shows what separated the training patients, which
+runs once genotype genes are removed; haemoglobin and resting-cell genes in Zhang blood. Importance shows what separated the training patients, which
 is not necessarily what predicts response in new patients (e.g. the CAR-T blood run, AUC 0.46,
 still has confident top genes).
 
@@ -395,16 +421,16 @@ analyses: calling all pathways with FDR < 0.05 significant means at most about 5
 expected to be false. ○ marks FDR < 0.05, ● FDR < 0.01; (n) is the number of datasets in which the
 pathway reaches FDR < 0.05.
 
-Interferon-gamma response is the most recurrent theme (melanoma, breast fibroblasts, AML and CAR-T
-Haradhvala). TNF-alpha/NF-kB, IL-2/STAT5, inflammatory response, IFN-alpha response and allograft
-rejection (all immune and interferon programmes), estrogen response and hypoxia recur in three
-datasets. The weakest runs (FELINE, breast malignant cells) show nothing, but so does breast T cells
+Interferon-gamma response is the most recurrent theme (melanoma, breast fibroblasts, AML, CAR-T
+Haradhvala and Zhang blood). IL-2/STAT5, IFN-alpha response and allograft rejection recur in four
+datasets; TNF-alpha/NF-kB, inflammatory response (all immune and interferon programmes), estrogen
+response and hypoxia in three. The weakest runs (FELINE, breast malignant cells, Zhang tumour) show nothing, but so does breast T cells
 (AUC 0.82), so a predictive run need not map onto Hallmark programmes. As with top genes, a pathway can be enriched in a run that does not predict (the CAR-T
 blood run), so enrichment shows what the model used, not that the pathway predicts response.
 
 ## Notes and limitations
 
-- **Small cohorts.** 19-48 samples per run; see the confidence interval section. All comparisons
+- **Small cohorts.** 14-48 samples per run; see the confidence interval section. All comparisons
   with dataset properties are descriptive.
 - **Not like-for-like.** The datasets differ in cancer type, treatment, platform (Smart-seq2 vs
   10x), cell types profiled and outcome definition. AUCs describe how PRECISE behaves on each
@@ -419,7 +445,10 @@ blood run), so enrichment shows what the model used, not that the pathway predic
 - **Patient-identifying genes.** Sex-chromosome and polymorphic HLA genes can let the model
   recognise patients; removing them or checking within each sex guards against this.
 - **Filtered samples.** Haradhvala Patient11 and FELINE P15, P16, P33 and P46 (too few cells) were
-  dropped; seven FELINE samples on the iCell8 platform were not used.
+  dropped; seven FELINE samples on the iCell8 platform were not used. In Zhang, P028 (no recorded
+  response) was dropped, and only pre-treatment samples were used.
+- **Zhang treatment arms.** The Zhang label pools both arms (paclitaxel alone or with
+  atezolizumab), so it measures response to treatment in general rather than to immunotherapy.
 - **Approximate labels.** CAR-T cell types come from clustering and marker scores; melanoma T-cell
   and AML labels are transferred from annotated references.
 
@@ -456,3 +485,6 @@ blood run), so enrichment shows what the model used, not that the pathway predic
 - Griffiths JI, et al. Serial single-cell genomics reveals convergent subclonal evolution of
   resistance as early-stage breast cancer patients progress on endocrine plus CDK4/6 therapy.
   *Nature Cancer* 2, 658-671 (2021). GEO: GSE158724.
+- Zhang Y, et al. Single-cell analyses reveal key immune cell subsets associated with response
+  to PD-L1 blockade in triple-negative breast cancer. *Cancer Cell* 39(12), 1578-1593 (2021).
+  GEO: GSE169246.
