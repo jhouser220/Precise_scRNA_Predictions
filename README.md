@@ -11,8 +11,8 @@ performance is the AUC of these sample scores under leave-one-out cross-validati
 ## Summary
 
 - **Performance varies widely between datasets** ([ROC curves](#roc-curves)). PRECISE separates
-  responders from non-responders well in melanoma (0.82 before treatment), breast cancer (0.87
-  using fibroblasts) and paediatric AML (0.88 using leukaemic cells), but not in CAR-T infusion
+  responders from non-responders well in melanoma (0.82 before treatment), breast cancer (0.82
+  using T cells; 0.87 using fibroblasts, but 0.72 once likely contamination is removed) and paediatric AML (0.88 using leukaemic cells), but not in CAR-T infusion
   products (0.52-0.67) or FELINE ER+ breast cancer (0.59). In triple-negative breast cancer
   (Zhang), pre-treatment blood gives 0.76, but in tumour immune cells PRECISE (0.44) does clearly
   worse than the marker Zhang et al. identified, the share of T cells that are CXCL13+ (0.83).
@@ -24,11 +24,13 @@ performance is the AUC of these sample scores under leave-one-out cross-validati
   group. In breast cancer, the all-cell score tracks cell-type composition. In CAR-T, the
   signal largely disappears once genes that identify the patient (sex chromosomes, polymorphic HLA)
   are removed ([HLA figure](#how-patient-specific-are-hla-genes)).
-- **Breast cancer: the strongest result is in fibroblasts, mainly within triple-negative tumours**
-  ([subtype ROC](#breast-cancer-roc-within-each-subtype)). Fibroblasts give AUC 0.94 within TNBC
-  and 0.62 within ER+, where only 3 patients expanded. The signal is not a fibroblast subtype but
-  an interferon-response and immune state shared across fibroblast subclusters
-  ([UMAP](#breast-fibroblast-subclusters)).
+- **Breast cancer: fibroblasts give the highest AUC (0.87), but part of it is contamination**
+  ([subtype ROC](#breast-cancer-roc-within-each-subtype), [UMAP](#breast-fibroblast-subclusters)).
+  The top gene is the antibody gene IGKC, immune RNA that fibroblasts most likely pick up as ambient
+  RNA or in doublets. With predicted doublets and immunoglobulin genes removed, the AUC falls to
+  0.72 (0.52-0.90), below breast T cells (0.82). The signal sits mainly in triple-negative tumours
+  (0.94, or 0.76 after cleaning) and is an interferon-response and immune state shared across
+  fibroblast subclusters, not a fibroblast subtype.
 - **Models rarely share genes but share themes** ([top genes](#top-genes-per-run),
   [pathways](#pathways-among-each-runs-important-genes)). No gene is in the top 20 of more than two
   datasets, but interferon-gamma response genes are used more than expected in five of seven datasets.
@@ -98,7 +100,7 @@ Download the data into `data/raw/` as described in [`data/README.md`](data/READM
 | Notebook | Runs and checks |
 |---|---|
 | `01_run_precise_GSE120575.ipynb` | Melanoma: all cells and T cells, each holding out one sample (paper protocol) or one patient; pre-treatment only. Therapy and timepoint checks. |
-| `02_run_precise_Bassez_BC.ipynb` | Breast cancer, pre-treatment: all cells, T cells, malignant cells, fibroblasts. Subtype and cohort checks. Fibroblast follow-up: program scores, contamination checks, rerun without genotype genes, subclustering against per-cell predictions. |
+| `02_run_precise_Bassez_BC.ipynb` | Breast cancer, pre-treatment: all cells, T cells, malignant cells, fibroblasts. Subtype and cohort checks. Fibroblast follow-up: program scores, contamination checks, rerun without genotype genes, rerun without doublets (Scrublet) and immunoglobulin genes, subclustering against per-cell predictions. |
 | `03_run_precise_GSE235923.ipynb` | Paediatric AML at diagnosis: all, malignant and normal cells. WHO-classification and QC checks; labels transferred from GSE235063. |
 | `04_eda_dataset_comparison.ipynb` | Every figure in this README: AUCs, ROC curves, cells per sample, composition of correct vs incorrect predictions, HLA patient-specificity, breast subtype ROC, top genes and pathways. |
 | `05_run_precise_CAR-T_LBCL.ipynb` | CAR-T products (Deng, Haradhvala) and Haradhvala pre-infusion blood; reruns without genotype genes. |
@@ -152,6 +154,7 @@ Summary table: `results/dataset_summary.csv`.
 | Breast, malignant cells | patient | 12 / 26 | 0.68 (0.45-0.88) | 0.038 |
 | Breast, fibroblasts | patient | 12 / 27 | 0.87 (0.69-0.99) | 1e-4 |
 | Breast, fibroblasts (no genotype genes) | patient | 12 / 27 | 0.87 (0.70-0.99) | 1e-4 |
+| Breast, fibroblasts (no doublets, no immunoglobulin genes) | patient | 12 / 27 | 0.72 (0.52-0.90) | 0.015 |
 | AML, all cells | patient | 13 / 6 | 0.87 (0.69-1.00) | 0.005 |
 | AML, malignant cells | patient | 13 / 6 | 0.88 (0.69-1.00) | 0.005 |
 | AML, normal cells | patient | 13 / 6 | 0.71 (0.46-0.91) | 0.087 |
@@ -246,7 +249,8 @@ non-responder.
   gives 0.82.
 - **Breast.** Fibroblasts (0.87) and T cells (0.82) do better than all cells (0.77) and malignant
   cells (0.68). The all-cell score tracks composition: the T-cell, B-cell and fibroblast fractions
-  alone give 0.73-0.78. Removing genotype genes leaves the fibroblast curve unchanged.
+  alone give 0.73-0.78. Removing genotype genes leaves the fibroblast curve unchanged; removing
+  doublets and immunoglobulin genes lowers it to 0.72 (see [fibroblast subclusters](#breast-fibroblast-subclusters)).
 - **AML.** Malignant cells (0.88) carry the signal, normal cells less (0.71), but the result mostly
   reflects genetic subtype. All 9 samples with favourable-risk genetics (t(8;21), inv(16), NPM1,
   CEBPA, APL) stayed in remission and all 6 relapses are "AML with myelodysplasia-related changes"
@@ -365,6 +369,24 @@ expansion (0.87) and the top feature was the antibody gene IGKC, most likely imm
 fibroblasts. So the fibroblast signal looks like an interferon and immune-exposure state shared
 across fibroblast types: fibroblasts in tumours that go on to expand already show signs of an
 active T-cell response before treatment. Removing genotype genes does not change it (0.87).
+
+**Contamination check.** Because IGKC could reach fibroblasts in doublets, and doublet rates can
+differ between samples like a batch effect, the run was repeated after removing both doublets and
+immunoglobulin genes (`results/Bassez_pre_fibroblast_nodoublet_noIG_loo/`). Doublets were scored with
+Scrublet in each patient's pre-treatment cells (raw counts; all cell types, so fibroblast-immune
+pairs can be detected), and the top-scoring cells at the expected 10x doublet rate (0.8% per 1,000
+cells, within 1-10%) were removed, plus any Scrublet called: 2.9% of cells, 321 of the fibroblasts
+(`results/Bassez_fibroblast_followup/scrublet_pre_cells.csv`). The 17 immunoglobulin genes
+(IGH/IGK/IGL constant and variable genes, JCHAIN) were then dropped. Removed fibroblasts carry immune
+markers more often than kept ones (25% vs 6%), but immunoglobulin RNA equally often (33% vs 31%), so
+the immunoglobulin signal is mainly ambient RNA rather than doublets.
+
+The cleaned run gives AUC 0.72 (0.52-0.90), p = 0.015, down from 0.87; sample scores still correlate
+with the original run (Spearman 0.80). Within TNBC it gives 0.76 and within ER+ 0.48. Its top genes
+include CXCL9, STAT1, BST2 and CD74, so the interferon signal remains, but part of the original
+advantage came from immune RNA. As possible batch markers, cells per sample (AUC 0.71) and mean
+doublet score (0.67) are weakly associated with expansion, but a sample's doublet share among
+fibroblasts is not (0.41).
 
 ### How patient-specific are HLA genes?
 
