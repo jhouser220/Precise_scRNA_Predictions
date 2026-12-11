@@ -45,3 +45,4 @@ dependencies:
       - rpy2        # pip wheel; the conda-forge package would install its own R
       - gseapy      # downloads the MSigDB Hallmark gene sets once (notebook 04)
       - harmonypy==0.0.10   # patient correction for fibroblast subclustering (notebook 02); 2.x fails to build on Windows
+      - decoupler==2.3.1    # pseudobulk and edgeR-style filters (notebook 08)

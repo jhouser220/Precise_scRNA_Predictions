@@ -32,6 +32,10 @@ performance is the AUC of these sample scores under leave-one-out cross-validati
 - **Models rarely share genes but share themes** ([top genes](#top-genes-per-run),
   [pathways](#pathways-among-each-runs-important-genes)). No gene is in the top 20 of more than two
   datasets, but interferon-gamma response genes are used more than expected in five of seven datasets.
+- **Single-cell resolution adds little over a sample-level model** ([pseudobulk comparison](#single-cell-precise-vs-pseudobulk)).
+  A ridge regression on each sample's summed expression (standard pseudobulk) does as well as or
+  better than PRECISE in 16 of 23 runs. PRECISE is ahead only in weak runs (FELINE, CAR-T Deng) and,
+  not significantly, in breast fibroblasts.
 
 ## Datasets
 
@@ -65,7 +69,8 @@ download instructions and the expected file layout.
 │   ├── 04_eda_dataset_comparison.ipynb     # all cross-dataset figures in this README
 │   ├── 05_run_precise_CAR-T_LBCL.ipynb     # CAR-T (Deng, Haradhvala)
 │   ├── 06_run_precise_FELINE.ipynb         # FELINE
-│   └── 07_run_precise_Zhang_TNBC.ipynb     # TNBC (Zhang), blood and tumour
+│   ├── 07_run_precise_Zhang_TNBC.ipynb     # TNBC (Zhang), blood and tumour
+│   └── 08_pseudobulk_vs_precise.ipynb      # sample-level (pseudobulk) baselines for every run
 ├── data/                     # not tracked by git; see data/README.md (data/reference/ holds gene sets)
 ├── results/                  # per-run predictions, feature importances and summary tables
 └── figures/                  # the figures discussed below; running the notebooks writes more
@@ -88,7 +93,7 @@ Without R that section is skipped.
 
 Download the data into `data/raw/` as described in [`data/README.md`](data/README.md), or set the
 `PRECISE_DATA_DIR` environment variable to another folder with the same layout. Then run notebooks
-01-03 and 05-07 (in any order), and notebook 04 last.
+01-03 and 05-07 (in any order), then notebooks 04 and 08.
 
 | Notebook | Runs and checks |
 |---|---|
@@ -99,10 +104,11 @@ Download the data into `data/raw/` as described in [`data/README.md`](data/READM
 | `05_run_precise_CAR-T_LBCL.ipynb` | CAR-T products (Deng, Haradhvala) and Haradhvala pre-infusion blood; reruns without genotype genes. |
 | `06_run_precise_FELINE.ipynb` | FELINE day-0 cancer cells. Treatment-arm and sample-quality checks. |
 | `07_run_precise_Zhang_TNBC.ipynb` | TNBC (Zhang) pre-treatment blood and tumour immune cells, up to 3,000 random cells per sample. Composition, CXCL13+ T-cell, treatment-arm and biopsy-site baselines. |
+| `08_pseudobulk_vs_precise.ipynb` | For every run in notebook 04: per-sample pseudobulk with decoupler, then ridge regression and XGBoost under the same cross-validation as PRECISE. Paired bootstrap of the AUC differences. |
 
 Cells that run the PRECISE cross-validation are tagged `heavy`. With leave-one-out on a laptop
 CPU, notebook 01 takes about 8-9 hours, 02 about 9 hours, 03 about 20 minutes, 05 about 10 hours
-06 about 1.5 hours and 07 about 2 hours. Setting `K_FOLDS = 10` in a notebook's first code cell cuts this
+06 about 1.5 hours, 07 about 2 hours and 08 about 20 minutes. Setting `K_FOLDS = 10` in a notebook's first code cell cuts this
 several-fold. In notebooks 02, 05, 06 and 07, setting the environment variable
 `PRECISE_REUSE_RESULTS=1` reloads finished results instead of refitting.
 
@@ -427,6 +433,47 @@ datasets; TNF-alpha/NF-kB, inflammatory response (all immune and interferon prog
 response and hypoxia in three. The weakest runs (FELINE, breast malignant cells, Zhang tumour) show nothing, but so does breast T cells
 (AUC 0.82), so a predictive run need not map onto Hallmark programmes. As with top genes, a pathway can be enriched in a run that does not predict (the CAR-T
 blood run), so enrichment shows what the model used, not that the pathway predicts response.
+
+### Single-cell PRECISE vs pseudobulk
+
+![Pseudobulk vs PRECISE](figures/pseudobulk_vs_precise.png)
+
+`figures/pseudobulk_vs_precise.png` (`notebooks/08_pseudobulk_vs_precise.ipynb`). PRECISE scores each
+cell and averages the predictions per sample. The question here is whether that single-cell step
+finds anything a model of each sample's average profile would miss. Each run is repeated with the
+same samples, cells, genes, labels and hold-out scheme (leave one sample out, or one patient out for
+the "by patient" runs), but with one expression profile per sample:
+
+- **Pseudobulk** with the `decoupler` package (the scverse tool for this): raw counts summed per
+  sample (`dc.pp.pseudobulk`, mode `sum`), samples with under 10 cells or 1,000 counts removed (none
+  were). Melanoma (Smart-seq2, TPM) uses the mean TPM per sample instead; AML uses Seurat's SCT counts.
+- **Gene filters inside each training fold**: edgeR's `filterByExpr` rule and a minimum proportion of
+  samples expressing the gene (`dc.pp.filter_by_expr`, `dc.pp.filter_by_prop`), then log counts per
+  million.
+- **Two models**: L2-regularised (ridge) logistic regression on the 2,000 most variable genes, scaled,
+  and XGBoost with the PRECISE paper's settings.
+- **AUCs and the PRECISE minus pseudobulk difference** each get a 95% stratified bootstrap interval
+  (2,000 resamples, paired by sample for the difference).
+
+Results:
+
+- **Pseudobulk ridge matches or beats PRECISE in 16 of 23 runs** (within 0.01 or higher). It is
+  numerically higher in melanoma (pre-treatment 0.87 vs 0.82), breast T cells (0.85 vs 0.82) and AML
+  (malignant 0.92 vs 0.88, normal 0.83 vs 0.71). The only clear difference favours pseudobulk:
+  melanoma T cells held out by patient, 0.85 vs 0.77 (difference -0.08, 95% CI -0.16 to -0.01).
+- **PRECISE is ahead in three places, all uncertain.** Breast fibroblasts: 0.87 vs 0.77 (difference
+  +0.10, CI -0.01 to 0.24); with doublets and immunoglobulin genes removed from the fibroblasts,
+  PRECISE drops to 0.72 and pseudobulk is level (0.76). FELINE: 0.59 vs 0.41, both near chance. CAR-T
+  Deng: 0.67 vs 0.48, but PRECISE falls to 0.52 there once genotype genes are removed.
+- **Pseudobulk XGBoost is erratic** (0.24 in melanoma pre-treatment, 0.42-0.48 in fibroblasts): with
+  14-48 samples and thousands of genes, a tree model on one profile per sample overfits. Ridge is the
+  fairer baseline.
+- With 23 comparisons, about one interval excluding zero is expected by chance, so neither single
+  "significant" difference is strong evidence on its own.
+
+In these datasets, where PRECISE predicts response the signal is already present in each sample's
+summed expression. Scoring individual cells does not add predictive power, though the per-cell
+predictions remain useful for asking which cells carry the signal (as in the fibroblast follow-up).
 
 ## Notes and limitations
 
