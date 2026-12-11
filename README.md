@@ -458,9 +458,23 @@ blood run), so enrichment shows what the model used, not that the pathway predic
 
 ### Single-cell PRECISE vs pseudobulk
 
-![Pseudobulk vs PRECISE](figures/pseudobulk_vs_precise.png)
+| Run | PRECISE | Pseudobulk ridge | Pseudobulk XGBoost | Difference (95% CI) |
+|---|---|---|---|---|
+| Melanoma, pre-treatment | 0.82 | 0.87 | 0.24 | −0.04 (−0.18 to 0.07) |
+| Melanoma, T cells, by patient | 0.77 | 0.85 | 0.58 | −0.08 (−0.16 to −0.01) |
+| Breast, all cells | 0.77 | 0.77 | 0.76 | 0.00 |
+| Breast, T cells | 0.82 | 0.85 | 0.87 | −0.03 |
+| Breast, fibroblasts | 0.87 | 0.77 | 0.48 | +0.10 (−0.01 to 0.24) |
+| Breast, fibroblasts (no doublets, no IG) | 0.72 | 0.76 | 0.42 | −0.04 (−0.17 to 0.07) |
+| AML, malignant cells | 0.88 | 0.92 | 0.85 | −0.04 |
+| AML, normal cells | 0.71 | 0.83 | 0.74 | −0.13 (−0.37 to 0.08) |
+| CAR-T products, Deng | 0.67 | 0.48 | 0.55 | +0.20 (−0.07 to 0.48) |
+| FELINE, cancer cells | 0.59 | 0.41 | 0.62 | +0.18 (0.01 to 0.37) |
+| TNBC Zhang, blood | 0.76 | 0.74 | 0.78 | +0.02 |
+| TNBC Zhang, tumour | 0.44 | 0.54 | 0.67 | −0.10 |
 
-`figures/pseudobulk_vs_precise.png` (`notebooks/08_pseudobulk_vs_precise.ipynb`). PRECISE scores each
+AUCs from `notebooks/08_pseudobulk_vs_precise.ipynb`, which covers all 23 runs; the difference is
+PRECISE minus pseudobulk ridge. PRECISE scores each
 cell and averages the predictions per sample. The question here is whether that single-cell step
 finds anything a model of each sample's average profile would miss. Each run is repeated with the
 same samples, cells, genes, labels and hold-out scheme (leave one sample out, or one patient out for
