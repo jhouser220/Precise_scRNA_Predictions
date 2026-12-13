@@ -73,7 +73,7 @@ download instructions and the expected file layout.
 │   ├── 06_run_precise_FELINE.ipynb         # FELINE
 │   ├── 07_run_precise_Zhang_TNBC.ipynb     # TNBC (Zhang), blood and tumour
 │   └── 08_pseudobulk_vs_precise.ipynb      # sample-level (pseudobulk) baselines for every run
-├── data/                     # not tracked by git; see data/README.md (data/reference/ holds gene sets)
+├── data/                     # README.md (download instructions) and reference/ (gene sets); the data are not tracked
 ├── results/                  # per-run predictions, feature importances and summary tables
 └── figures/                  # the figures discussed below; running the notebooks writes more
     ├── comp_vs_pred/         # composition of correctly vs incorrectly predicted samples
@@ -102,14 +102,14 @@ Download the data into `data/raw/` as described in [`data/README.md`](data/READM
 | `01_run_precise_GSE120575.ipynb` | Melanoma: all cells and T cells, each holding out one sample (paper protocol) or one patient; pre-treatment only. Therapy and timepoint checks. |
 | `02_run_precise_Bassez_BC.ipynb` | Breast cancer, pre-treatment: all cells, T cells, malignant cells, fibroblasts. Subtype and cohort checks. Fibroblast follow-up: program scores, contamination checks, rerun without genotype genes, rerun without doublets (Scrublet) and immunoglobulin genes, subclustering against per-cell predictions. |
 | `03_run_precise_GSE235923.ipynb` | Paediatric AML at diagnosis: all, malignant and normal cells. WHO-classification and QC checks; labels transferred from GSE235063. |
-| `04_eda_dataset_comparison.ipynb` | Every figure in this README: AUCs, ROC curves, cells per sample, composition of correct vs incorrect predictions, HLA patient-specificity, breast subtype ROC, top genes and pathways. |
+| `04_eda_dataset_comparison.ipynb` | All cross-dataset figures in this README: AUCs, ROC curves, cells per sample, composition of correct vs incorrect predictions, HLA patient-specificity, breast subtype ROC, top genes and pathways. |
 | `05_run_precise_CAR-T_LBCL.ipynb` | CAR-T products (Deng, Haradhvala) and Haradhvala pre-infusion blood; reruns without genotype genes. |
 | `06_run_precise_FELINE.ipynb` | FELINE day-0 cancer cells. Treatment-arm and sample-quality checks. |
 | `07_run_precise_Zhang_TNBC.ipynb` | TNBC (Zhang) pre-treatment blood and tumour immune cells, up to 3,000 random cells per sample. Composition, CXCL13+ T-cell, treatment-arm and biopsy-site baselines. |
 | `08_pseudobulk_vs_precise.ipynb` | For every run in notebook 04: per-sample pseudobulk with decoupler, then ridge regression and XGBoost under the same cross-validation as PRECISE. Paired bootstrap of the AUC differences. |
 
 Cells that run the PRECISE cross-validation are tagged `heavy`. With leave-one-out on a laptop
-CPU, notebook 01 takes about 8-9 hours, 02 about 9 hours, 03 about 20 minutes, 05 about 10 hours
+CPU, notebook 01 takes about 8-9 hours, 02 about 9 hours, 03 about 20 minutes, 05 about 10 hours,
 06 about 1.5 hours, 07 about 2 hours and 08 about 20 minutes. Setting `K_FOLDS = 10` in a notebook's first code cell cuts this
 several-fold. In notebooks 02, 05, 06 and 07, setting the environment variable
 `PRECISE_REUSE_RESULTS=1` reloads finished results instead of refitting.
@@ -550,6 +550,12 @@ predictions remain useful for asking which cells carry the signal (as in the fib
   *Cell Systems* 1(6), 417-425 (2015).
 - Korsunsky I, et al. Fast, sensitive and accurate integration of single-cell data with Harmony.
   *Nature Methods* 16, 1289-1296 (2019).
+- Wolock SL, Lopez R, Klein AM. Scrublet: computational identification of cell doublets in
+  single-cell transcriptomic data. *Cell Systems* 8(4), 281-291 (2019).
+- Badia-i-Mompel P, et al. decoupleR: ensemble of computational methods to infer biological
+  activities from omics data. *Bioinformatics Advances* 2(1), vbac016 (2022).
+- McCarthy DJ, et al. Scater: pre-processing, quality control, normalization and visualization of
+  single-cell RNA-seq data in R. *Bioinformatics* 33(8), 1179-1186 (2017).
 
 **Datasets**
 
@@ -558,8 +564,9 @@ predictions remain useful for asking which cells carry the signal (as in the fib
 - Bassez A, et al. A single-cell map of intratumoral changes during anti-PD1 treatment of
   patients with breast cancer. *Nature Medicine* 27, 820-832 (2021).
   DOI: 10.1038/s41591-021-01323-8.
-- GSE235923, paediatric AML (GEO). Associated publications: PubMed 37798266, 39703843,
-  40316535. (TODO: confirm the primary citation.)
+- Mumme H, et al. Single-cell analysis reveals altered tumor microenvironments of relapse- and
+  remission-associated pediatric acute myeloid leukemia. *Nature Communications* 14, 6209 (2023).
+  DOI: 10.1038/s41467-023-41994-0. GEO: GSE235923.
 - Deng Q, et al. Characteristics of anti-CD19 CAR T cell infusion products associated with
   efficacy and toxicity in patients with large B cell lymphomas. *Nature Medicine* 26,
   1878-1887 (2020). GEO: GSE151511.
