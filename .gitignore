@@ -14,3 +14,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Old runs kept locally only
+results/legacy/
